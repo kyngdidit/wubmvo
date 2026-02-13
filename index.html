@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Для тебя ❤️</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: #ffeef8;
+            margin: 0;
+            overflow: hidden; /* Чтобы сердечки не создавали прокрутку */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        /* Контейнер для сердечек */
+        .heart-particle {
+            position: absolute;
+            color: #ff4d6d;
+            user-select: none;
+            pointer-events: none;
+            animation: fall linear forwards;
+            z-index: 1;
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        img {
+            width: 100%;
+            max-width: 250px;
+            height: 250px;
+            object-fit: cover;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        h2 { color: #d63384; min-height: 60px; margin: 10px 0; }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: 0.3s;
+            z-index: 11;
+        }
+
+        .btn-yes { background-color: #ff4d6d; color: white; }
+        .btn-no { background-color: #adb5bd; color: white; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card" id="quiz-card">
+        <img id="step-image" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDJpMG1kMmo5em10NDF2NHFqZXRrczdocDAyZWY2OTlhd2hneDdjNyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/Jqzc9fbHtciNckOAgl/giphy.gif" alt="Котик">
+        <h2 id="question-text">Привет, Котенок! У меня есть вопрос... Готов? 😊</h2>
+        
+        <div class="buttons">
+            <button class="btn-yes" onclick="nextStep()">Да!</button>
+            <button class="btn-no" id="no-button" onmouseover="moveButton()">Нет</button>
+        </div>
+    </div>
+
+<div class="card hidden" id="final-card">
+        <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExNmt6YnhuZGZwaGZwaGZwaGZwaGZwaGZwaGZwaGZwaGZwaGZwaCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/KztT2c4u8mYYUiMKdJ/giphy.gif" alt="Любовь">
+        <h2>С Днем Святого Валентина, Олежек! ❤️</h2>
+        <p>Я очень тебя ценю! Ты — моё счастье.</p>
+        <p>Твой Кириешка.</p>
+    </div>
+
+    <script>
+        let currentStep = 0;
+        const music = document.getElementById('bg-music');
+
+        const steps = [
+            { question: "Ты любишь обнимашки?", img: "https://media3.giphy.com/media/v1.Y2lkPTc5MGI3NjExOGFrbzU5OTh2Y25xbTdmMDkzOTdjeXhwbm9ycTAxdmZueHI4aXRjMSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1JmGiBtqTuehfYxuy9/giphy.gif" },
+            { question: "А проводить время вместе? Отвечай живо!", img: "https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExZ3R4Nzl3aHBkdXY0cjlxaTdsYWJ2cGxuajA3czM0ejV2eWphOWU2byZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/y93x7gLXTO5dnSWCEI/giphy.gif" },
+            { question: "А матчу жасмин из Дуо и целоваться в Гастрономе?", img: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExYWt6NnI5MWZhaHQyemEwMjRpbnpjM2M3ZXdlZHQyN3J6bDloOWVjcCZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/WK7omsLop0431tZjXb/giphy.gif" },
+            { question: "Тогда... Станешь моей Валентинкой?👉🏻👈🏻", img: "https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExdzByeHpldWVzdm9sanVlaThwbDhvY3E0ODl1eTY2MjB6bHV2Zzk1aSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/wvYNSqBAMDVx8CEYkt/giphy.gif" }
+        ];
+
+        function nextStep() {
+            if (music.paused) music.play();
+
+            if (currentStep < steps.length) {
+                document.getElementById('question-text').innerText = steps[currentStep].question;
+                document.getElementById('step-image').src = steps[currentStep].img;
+                currentStep++;
+                
+                const noBtn = document.getElementById('no-button');
+                noBtn.style.position = 'relative';
+                noBtn.style.top = '0'; noBtn.style.left = '0';
+            } else {
+                document.getElementById('quiz-card').classList.add('hidden');
+                document.getElementById('final-card').classList.remove('hidden');
+                // Усиливаем снегопад из сердечек в конце
+                setInterval(createHeart, 100);
+            }
+        }
+
+        function moveButton() {
+            if (currentStep === steps.length) {
+                const btn = document.getElementById('no-button');
+                btn.style.position = 'fixed';
+                btn.style.left = Math.random() * (window.innerWidth - 100) + 'px';
+                btn.style.top = Math.random() * (window.innerHeight - 50) + 'px';
+            }
+        }
+
+        // Функция создания падающих сердечек
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart-particle');
+            heart.innerHTML = '❤️';
+            heart.style.left = Math.random() * 100 + 'vw';
+            heart.style.fontSize = Math.random() * 20 + 10 + 'px';
+            heart.style.duration = Math.random() * 3 + 2 + 's';
+            heart.style.opacity = Math.random();
+            
+            // Устанавливаем длительность анимации через JS
+            heart.style.animationDuration = (Math.random() * 3 + 2) + 's';
+            
+            document.body.appendChild(heart);
+
+            // Удаляем сердечко после завершения анимации
+            setTimeout(() => {
+                heart.remove();
+            }, 5000);
+        }
+
+        // Запускаем фоновое создание сердечек
+        setInterval(createHeart, 400);
+    </script>
+</body>
+</html>
